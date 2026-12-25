@@ -1,0 +1,4 @@
+const vm=require("vm"),fs=require("fs");const c=vm.createContext({console,module:{}});for(const f of["erg","ask"])vm.runInContext(fs.readFileSync("lib/"+f+".js","utf8"),c,{filename:f});
+vm.runInContext(`let bad=0,n=0,OO=[];for(const o of ASK)for(let i=0;i<300;i++){const p=neo(o),a=o.a(p);n++;const s=o.q(p)+o.b(p).join()+n3(a);if(!isFinite(a)||a<=0||/NaN|undefined|∞/.test(s)){bad++;console.log("ΛΑΘΟΣ",o.t,p,a);break}if(krisi(o,p,arith(n3(a)))[0]!==0){bad++;console.log("στρογγ.",o.t,p,a,n3(a));break}if(i<4)OO.push([o.c,o.t,p,a])}
+for(const o of ASK){let h=[0,0,0,0];for(let i=0;i<300;i++){const p=neo(o);o.w(p).forEach(([w],j)=>{if(isFinite(w)&&krisi(o,p,w)[0]===4)h[j]++})}if(h.slice(0,o.w(neo(o)).length).some(x=>x<150))console.log("σπάνια διάγνωση",o.t,h)}
+console.log("ασκήσεις",ASK.length,"δοκιμές",n,"λάθη",bad,["1.234,5","0,5","1.5","-3","12.000","1.200.000"].map(arith))`,c);fs.writeFileSync("/tmp/ask.json",JSON.stringify(vm.runInContext("OO",c)));

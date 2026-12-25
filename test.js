@@ -1,4 +1,4 @@
-const vm=require("vm"),fs=require("fs");const c=vm.createContext({console,module:{}});for(const f of["erg","l1","l2","l3"])vm.runInContext(fs.readFileSync("lib/"+f+".js","utf8"),c,{filename:f});
+const vm=require("vm"),fs=require("fs");const c=vm.createContext({console,module:{}});for(const f of["erg","l1","l2","l3","l4"])vm.runInContext(fs.readFileSync("lib/"+f+".js","utf8"),c,{filename:f});
 const L=vm.runInContext("LABS",c),D=vm.runInContext("def",c);let bad=0,n=0;const G=9.81;
 const by=Object.fromEntries(L.map(o=>[o.id,o]));
 // δομικός έλεγχος: κάθε ρυθμιστής σε κάθε άκρο, χωρίς NaN/undefined

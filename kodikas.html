@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Δυναμική και Ταλαντώσεις: οι κώδικες του βιβλίου</title>
+<link rel="stylesheet" href="lib/erg.css"><script src="lib/erg.js"></script><script src="lib/kod.js"></script>
+<style>.w{padding-top:22px;display:grid;gap:14px 28px}@media(min-width:900px){.w{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}select{width:100%}
+textarea,pre{font:14px/1.5 "JetBrains Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;tab-size:4;font-variant-ligatures:none}textarea{width:100%;height:min(62vh,640px);white-space:pre;overflow:auto;resize:vertical}
+pre{font-size:13px;margin:0;background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto;min-height:88px}h2{margin-top:6px}#st{min-height:1.6em;margin:0 0 8px}</style></head>
+<body><header><h1>Οι κώδικες του βιβλίου</h1><p>Τρέχουν εδώ, στο κινητό ή στον υπολογιστή, χωρίς εγκατάσταση. Αλλάξτε έναν αριθμό και δείτε τι αλλάζει.</p><nav class="top"><a href="index.html">Όλα τα εργαστήρια</a></nav></header>
+<main class="w"><div><label for="sel">Κώδικας</label><select id="sel"></select><p id="ds" style="margin-top:10px"></p><textarea id="ed" aria-label="Κώδικας Python" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="btns"><button type="button" class="go" id="run">Εκτέλεση</button><button type="button" id="stop" disabled>Διακοπή</button><button type="button" id="orig">Αρχικός κώδικας</button><button type="button" id="dl">Αρχείο .py</button></div></div>
+<div><h2>Έξοδος</h2><p id="st" aria-live="polite">Πατήστε «Εκτέλεση».</p><pre id="out" tabindex="0"></pre><h2 style="margin-top:18px">Η δική σας δοκιμή</h2><p id="al"></p><p class="ref" id="lk"></p></div></main>
+<footer><p>Συνοδεύει το βιβλίο «Δυναμική και Ταλαντώσεις». Ο κώδικας τρέχει μέσα στη συσκευή σας με το Pyodide (άδεια MPL 2.0). Δεν στέλνεται πουθενά. Την πρώτη φορά κατεβαίνουν ως 30 MB, προτιμήστε ασύρματο δίκτυο.</p></footer>
+<script>
+const $=i=>document.getElementById(i);let W,busy=false,k,txt="",t0=0;const old={};
+const G0={};for(const x of KOD)(G0[x[1]]??=[]).push(x);
+$("sel").innerHTML=Object.entries(G0).sort((a,b)=>(+a[0]||99)-(+b[0]||99)).map(([c,l])=>`<optgroup label="${+c?"Κεφάλαιο "+c:"Πρότυπα"}">${l.map(x=>`<option value="${x[0]}">${x[2]}</option>`).join("")}</optgroup>`).join("");
+const nor=s=>s.replace(/[ \t]+$/gm,"").trim();
+function pick(n){if(k)old[k[0]]=$("ed").value;k=KOD.find(x=>x[0]===n)||KOD[0];$("sel").value=k[0];$("ed").value=old[k[0]]??k[3];$("ds").textContent="Αρχείο "+k[0]+".py";$("al").textContent=k[5];$("out").textContent="";$("st").textContent="Πατήστε «Εκτέλεση».";$("lk").innerHTML=k[1]?`<a href="kef${String(k[1]).padStart(2,"0")}.html">Εργαστήρια του κεφαλαίου ${k[1]}</a>`:""}
+function start(){W=new Worker("lib/py-worker.mjs",{type:"module"});W.onerror=()=>fin("Η Python δεν φορτώθηκε. Χρειάζεται σύνδεση και πρόσφατος browser.");W.onmessage=e=>{const [a,v]=e.data;if(a==="st"&&busy)$("st").textContent=v;if(a==="out"){txt+=v;$("out").textContent=txt}if(a==="err"){txt+=v;$("out").textContent=txt;fin("Σφάλμα. Κοιτάξτε τη γραμμή που αναφέρει το μήνυμα.")}
+ if(a==="end"){const same=nor(txt)===nor(k[4]),un=$("ed").value===k[3];fin("Τελείωσε σε "+gr(v,v<10?1:0)+" s. "+(same?"Ίδια έξοδος με το βιβλίο.":un?(/chaos|xaos/.test(k[0])?"Οι τιμές διαφέρουν λίγο από το βιβλίο, και σωστά: σε χαοτική κίνηση ακόμη και η στρογγυλοποίηση κάθε υπολογιστή αλλάζει τη συνέχεια.":"Η έξοδος διαφέρει από το βιβλίο στα τελευταία ψηφία."):"Η έξοδος διαφέρει από το βιβλίο, αφού αλλάξατε τον κώδικα."))}}}
+function fin(m){busy=false;$("run").disabled=false;$("stop").disabled=true;$("st").textContent=m}
+$("run").onclick=()=>{if(!W)start();busy=true;txt="";$("out").textContent="";$("run").disabled=true;$("stop").disabled=false;$("st").textContent="Ξεκινά…";W.postMessage($("ed").value)};
+$("stop").onclick=()=>{W.terminate();W=null;fin("Σταμάτησε.")};$("orig").onclick=()=>{$("ed").value=k[3]};$("dl").onclick=()=>sosef(k[0]+".py",$("ed").value,"text/x-python");
+$("sel").onchange=e=>{if(busy)$("stop").click();pick(e.target.value);history.replaceState(null,"","#"+k[0])};addEventListener("hashchange",()=>pick(location.hash.slice(1)));
+$("ed").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();if(!busy)$("run").click()}});pick(location.hash.slice(1));
+</script></body></html>
